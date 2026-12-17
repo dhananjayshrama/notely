@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "NotesByDanny",
-    "slug": "NotesByDanny",
+    "name": "Notely",
+    "slug": "Notely",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "notesbydanny",
+    "scheme": "Notesbydanny",
     "userInterfaceStyle": "automatic",
     "android": {
       "adaptiveIcon": {

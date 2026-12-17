@@ -12,7 +12,7 @@ export default function AboutScreen() {
         <Text style={styles.title}>About</Text>
         <View style={styles.appCard}>
           <View style={styles.logo}><Text style={styles.logoText}>N</Text></View>
-          <Text style={styles.appName}>Notes App</Text>
+          <Text style={styles.appName}>Notely</Text>
           <Text style={styles.version}>Version 1.0.0</Text>
           <Text style={styles.developer}>Developed by Dhananjay Sharma</Text>
         </View>
@@ -20,8 +20,8 @@ export default function AboutScreen() {
           <Text style={styles.rowIcon}>⌫</Text><Text style={styles.rowLabel}>Deleted Notes</Text><Text style={styles.chevron}>›</Text>
         </Pressable>
         <View style={styles.row}><Text style={styles.rowIcon}>ⓘ</Text><Text style={styles.rowLabel}>App Version</Text><Text style={styles.rowValue}>v1.0.0</Text></View>
-        <View style={styles.row}><Text style={styles.rowIcon}>⌘</Text><Text style={styles.rowLabel}>Developer</Text><Text style={styles.rowValue}>Dhananjay</Text></View>
-        <Text style={styles.footer}>Made with care using Expo</Text>
+        <View style={styles.row}><Text style={styles.rowIcon}>⌘</Text><Text style={styles.rowLabel}>Developer</Text><Text style={styles.rowValue}>Er.Dhananjay sharma</Text></View>
+        <Text style={styles.footer}>Made with care using Expo and javascript  and react and its text model</Text>
       </View>
       <GlassTabBar active="About" />
     </SafeAreaView>
