@@ -6,6 +6,7 @@ import { useNotes } from '@/notes-context';
 import { useProfile } from '@/profile-context';
 import NoteCard from '@/components/NoteCard';
 import GlassTabBar from '@/components/GlassTabBar';
+import BinBanner from '@/components/BinBanner';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -52,6 +53,9 @@ export default function HomeScreen() {
                 <Text style={styles.addLabel}>New note</Text>
               </Pressable>
             </View>
+
+            {/* Deleted notes card: shows only when the bin has notes */}
+            <BinBanner />
           </View>
         }
         renderItem={({ item, index }) => <NoteCard note={item} compact={index % 3 === 1} />}
@@ -86,7 +90,7 @@ const styles = StyleSheet.create({
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
   sectionTitle: { fontSize: 17, fontWeight: '700', color: '#30342D' },
   seeAll: { color: '#697B60', fontSize: 13, fontWeight: '600' },
-  quickRow: { flexDirection: 'row', gap: 12, marginBottom: 22 },
+  quickRow: { flexDirection: 'row', gap: 12, marginBottom: 14 },
   statCard: { flex: 1, padding: 16, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.62)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)' },
   statNumber: { fontSize: 25, color: '#30342D', fontWeight: '700' },
   statLabel: { marginTop: 3, fontSize: 12, color: '#85877F' },

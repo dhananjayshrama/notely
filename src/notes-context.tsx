@@ -10,6 +10,7 @@ interface NotesContextValue {
   deletedNotes: Note[];
   loaded: boolean;
   getNote: (id: string) => Note | undefined;
+  getDeletedNote: (id: string) => Note | undefined;
   addNote: (title: string, body: string) => Note;
   updateNote: (id: string, title: string, body: string) => void;
   deleteNote: (id: string) => void;
@@ -55,6 +56,11 @@ export function NotesProvider({ children }: { children: ReactNode }) {
     return notes.find(note => note.id === id);
   }
 
+  // NEW: find a note that is inside the bin
+  function getDeletedNote(id: string) {
+    return deletedNotes.find(note => note.id === id);
+  }
+
   function addNote(title: string, body: string) {
     const note: Note = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, title, body, updatedAt: Date.now() };
     setNotes(previous => [note, ...previous]);
@@ -89,7 +95,9 @@ export function NotesProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <NotesContext.Provider value={{ notes, deletedNotes, loaded, getNote, addNote, updateNote, deleteNote, restoreNote, permanentlyDeleteNote, emptyBin }}>
+    <NotesContext.Provider
+      value={{ notes, deletedNotes, loaded, getNote, getDeletedNote, addNote, updateNote, deleteNote, restoreNote, permanentlyDeleteNote, emptyBin }}
+    >
       {children}
     </NotesContext.Provider>
   );
