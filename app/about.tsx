@@ -19,9 +19,9 @@ export default function AboutScreen() {
         <Pressable style={styles.row} onPress={() => router.push('/bin')}>
           <Text style={styles.rowIcon}>⌫</Text><Text style={styles.rowLabel}>Deleted Notes</Text><Text style={styles.chevron}>›</Text>
         </Pressable>
-        <View style={styles.row}><Text style={styles.rowIcon}>ⓘ</Text><Text style={styles.rowLabel}>App Version</Text><Text style={styles.rowValue}>v1.0.0</Text></View>
-        <View style={styles.row}><Text style={styles.rowIcon}>⌘</Text><Text style={styles.rowLabel}>Developer</Text><Text style={styles.rowValue}>Er.Dhananjay sharma</Text></View>
-        <Text style={styles.footer}>Made with care using Expo and javascript  and react and its text model</Text>
+        <View style={styles.row}><Text style={styles.rowIcon}>ⓘ</Text><Text style={styles.rowLabel}>App Version</Text><Text style={styles.rowValue}>v2.0.0</Text></View>
+        <View style={styles.row}><Text style={styles.rowIcon}>⌘</Text><Text style={styles.rowLabel}>Developer</Text><Text style={styles.rowValue}>Dhananjay Sharma</Text></View>
+        <Text style={styles.footer}>Made with care using Expo and React Native DHANANJAY SHARMA SOFTWARE ENGINEER</Text>
       </View>
       <GlassTabBar active="About" />
     </SafeAreaView>
