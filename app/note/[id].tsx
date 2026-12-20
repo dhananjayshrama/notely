@@ -1,15 +1,21 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View, KeyboardAvoidingView, Platform } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNotes } from '@/notes-context';
+import { confirmAction } from '@/confirm';
 
 export default function NoteScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { getNote, addNote, updateNote, deleteNote } = useNotes();
+  const { loaded, getNote, getDeletedNote, addNote, updateNote, deleteNote, restoreNote, permanentlyDeleteNote } = useNotes();
+
   const isNew = id === 'new';
-  const existing = isNew ? undefined : getNote(id);
+  const activeNote = isNew ? undefined : getNote(id);
+  const deletedNote = isNew ? undefined : getDeletedNote(id);
+  const existing = activeNote ?? deletedNote;
+  const isDeleted = !activeNote && !!deletedNote; // this note is inside the bin
+
   const [title, setTitle] = useState(existing?.title ?? '');
   const [body, setBody] = useState(existing?.body ?? '');
 
@@ -18,10 +24,10 @@ export default function NoteScreen() {
     else router.replace('/');
   }
 
-  // Runs only when the screen opens, not after deleting
+  // Runs only when the screen opens: if the note does not exist anywhere, go home
   useEffect(() => {
-    if (!isNew && !existing) router.replace('/');
-  }, []);
+    if (loaded && !isNew && !existing) router.replace('/');
+  }, [loaded]);
 
   function handleSave() {
     if (title.trim() || body.trim()) {
@@ -31,21 +37,33 @@ export default function NoteScreen() {
     goBack();
   }
 
-  function moveToBin() {
-    deleteNote(id);
+  function handleDelete() {
+    confirmAction(
+      'Move to Bin?',
+      'You can restore this note later from the Bin.',
+      'Move to Bin',
+      () => {
+        deleteNote(id);
+        goBack();
+      },
+    );
+  }
+
+  function handleRestore() {
+    restoreNote(id);
     goBack();
   }
 
-  function handleDelete() {
-    const message = 'You can restore this note later from About → Deleted Notes.';
-    if (Platform.OS === 'web') {
-      if (window.confirm(message)) moveToBin();
-      return;
-    }
-    Alert.alert('Move to Bin?', message, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Move to Bin', style: 'destructive', onPress: moveToBin },
-    ]);
+  function handleDeleteForever() {
+    confirmAction(
+      'Delete permanently?',
+      'This note cannot be recovered.',
+      'Delete',
+      () => {
+        permanentlyDeleteNote(id);
+        goBack();
+      },
+    );
   }
 
   return (
@@ -53,14 +71,47 @@ export default function NoteScreen() {
       <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.top}>
           <Pressable onPress={goBack}><Text style={styles.back}>‹  Back</Text></Pressable>
-          <Pressable style={styles.save} onPress={handleSave}><Text style={styles.saveText}>Save</Text></Pressable>
+          {isDeleted ? (
+            <Pressable style={styles.save} onPress={handleRestore}><Text style={styles.saveText}>Restore</Text></Pressable>
+          ) : (
+            <Pressable style={styles.save} onPress={handleSave}><Text style={styles.saveText}>Save</Text></Pressable>
+          )}
         </View>
+
+        {isDeleted && <Text style={styles.binNotice}>This note is in the Bin. Restore it to edit.</Text>}
+
         <Text style={styles.label}>NOTE TITLE</Text>
-        <TextInput style={styles.titleInput} value={title} onChangeText={setTitle} placeholder="Give your note a title..." placeholderTextColor="#A4A49A" />
-        <View style={styles.divider}/>
+        <TextInput
+          style={styles.titleInput}
+          value={title}
+          onChangeText={setTitle}
+          editable={!isDeleted}
+          placeholder="Give your note a title..."
+          placeholderTextColor="#A4A49A"
+        />
+        <View style={styles.divider} />
         <Text style={styles.label}>YOUR THOUGHTS</Text>
-        <TextInput style={styles.bodyInput} value={body} onChangeText={setBody} placeholder="Start writing..." placeholderTextColor="#A4A49A" multiline textAlignVertical="top" />
-        {!isNew && <Pressable style={styles.delete} onPress={handleDelete}><Text style={styles.deleteText}>Move to Bin</Text></Pressable>}
+        <TextInput
+          style={styles.bodyInput}
+          value={body}
+          onChangeText={setBody}
+          editable={!isDeleted}
+          placeholder="Start writing..."
+          placeholderTextColor="#A4A49A"
+          multiline
+          textAlignVertical="top"
+        />
+
+        {isDeleted && (
+          <Pressable style={styles.delete} onPress={handleDeleteForever}>
+            <Text style={styles.deleteText}>Delete forever</Text>
+          </Pressable>
+        )}
+        {!isNew && !isDeleted && (
+          <Pressable style={styles.delete} onPress={handleDelete}>
+            <Text style={styles.deleteText}>Move to Bin</Text>
+          </Pressable>
+        )}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -73,6 +124,7 @@ const styles = StyleSheet.create({
   back: { color: '#687A60', fontSize: 15 },
   save: { backgroundColor: '#30352E', paddingHorizontal: 22, paddingVertical: 10, borderRadius: 22 },
   saveText: { color: '#fff', fontWeight: '600' },
+  binNotice: { color: '#A45C50', fontSize: 13, marginBottom: 18 },
   label: { color: '#87917F', letterSpacing: 2, fontSize: 10, fontWeight: '700', marginBottom: 12 },
   titleInput: { fontFamily: 'Georgia', fontSize: 27, color: '#30352E', paddingVertical: 8 },
   divider: { height: 1, backgroundColor: '#E4E1D8', marginVertical: 22 },

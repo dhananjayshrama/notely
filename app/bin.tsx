@@ -1,22 +1,42 @@
-import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { confirmAction } from '@/confirm';
 import { useNotes } from '@/notes-context';
-import { Note } from '@/types';
+import type { Note } from '@/types';
 
 export default function BinScreen() {
+  const router = useRouter();
   const { deletedNotes, restoreNote, permanentlyDeleteNote, emptyBin } = useNotes();
+
   function confirmDelete(note: Note) {
-    Alert.alert('Delete permanently?', 'This note cannot be recovered.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => permanentlyDeleteNote(note.id) },
-    ]);
+    confirmAction(
+      'Delete permanently?',
+      'This note cannot be recovered.',
+      'Delete',
+      () => permanentlyDeleteNote(note.id),
+    );
   }
+
+  function confirmEmpty() {
+    confirmAction(
+      'Empty Bin?',
+      'Permanently delete all notes in the Bin?',
+      'Empty Bin',
+      emptyBin,
+    );
+  }
+
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
         <Text style={styles.eyebrow}>RECENTLY REMOVED</Text>
         <Text style={styles.title}>Deleted Notes</Text>
-        {deletedNotes.length > 0 && <Pressable onPress={() => Alert.alert('Empty Bin?', 'Permanently delete all notes in the Bin?', [{ text: 'Cancel', style: 'cancel' }, { text: 'Empty Bin', style: 'destructive', onPress: emptyBin }])}><Text style={styles.emptyBin}>Empty Bin</Text></Pressable>}
+        {deletedNotes.length > 0 && (
+          <Pressable onPress={confirmEmpty}>
+            <Text style={styles.emptyBin}>Empty Bin</Text>
+          </Pressable>
+        )}
       </View>
       <FlatList
         data={deletedNotes}
@@ -24,19 +44,32 @@ export default function BinScreen() {
         contentContainerStyle={styles.list}
         renderItem={({ item }) => (
           <View style={styles.card}>
-            <Text style={styles.noteTitle}>{item.title || 'Untitled'}</Text>
-            <Text style={styles.body} numberOfLines={2}>{item.body}</Text>
+            <Pressable onPress={() => router.push(`/note/${item.id}`)}>
+              <Text style={styles.noteTitle}>{item.title || 'Untitled'}</Text>
+              <Text style={styles.body} numberOfLines={2}>{item.body}</Text>
+            </Pressable>
             <View style={styles.actions}>
-              <Pressable onPress={() => restoreNote(item.id)}><Text style={styles.restore}>Restore</Text></Pressable>
-              <Pressable onPress={() => confirmDelete(item)}><Text style={styles.delete}>Delete forever</Text></Pressable>
+              <Pressable onPress={() => restoreNote(item.id)}>
+                <Text style={styles.restore}>Restore</Text>
+              </Pressable>
+              <Pressable onPress={() => confirmDelete(item)}>
+                <Text style={styles.delete}>Delete forever</Text>
+              </Pressable>
             </View>
           </View>
         )}
-        ListEmptyComponent={<View style={styles.empty}><Text style={styles.binIcon}>⌫</Text><Text style={styles.emptyTitle}>Your Bin is empty</Text><Text style={styles.body}>Deleted notes will appear here.</Text></View>}
+        ListEmptyComponent={
+          <View style={styles.empty}>
+            <Text style={styles.binIcon}>⌫</Text>
+            <Text style={styles.emptyTitle}>Your Bin is empty</Text>
+            <Text style={styles.body}>Deleted notes will appear here.</Text>
+          </View>
+        }
       />
     </SafeAreaView>
   );
 }
+
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F6F3EA' },
   header: { padding: 22, paddingTop: 18 },
